@@ -1,0 +1,6 @@
+<Project>
+  <!-- Copy to local.props (ignored by git) and set the folder of your dnSpy build (the one containing dnSpy.dll) -->
+  <PropertyGroup>
+    <DnSpyBin>C:\Tools\dnSpy\bin</DnSpyBin>
+  </PropertyGroup>
+</Project>

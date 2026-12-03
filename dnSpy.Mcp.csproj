@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>dnSpy.Mcp.x</AssemblyName>
+    <RootNamespace>dnSpy.Mcp</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Folder of the built dnSpy (the one containing dnSpy.dll), set by one of:
+         -p:DnSpyBin=...  |  env var DNSPY_BIN  |  local.props (not committed, see local.props.example) -->
+    <DnSpyBin Condition=" '$(DnSpyBin)' == '' ">$(DNSPY_BIN)</DnSpyBin>
+  </PropertyGroup>
+
+  <Import Project="local.props" Condition=" '$(DnSpyBin)' == '' and Exists('local.props') " />
+
+  <PropertyGroup>
+    <DnSpyBin>$(DnSpyBin.TrimEnd('\'))</DnSpyBin>
+    <DeployDir>$(DnSpyBin)\Extensions\dnSpy.Mcp</DeployDir>
+  </PropertyGroup>
+
+  <Target Name="CheckDnSpyBin" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition=" '$(DnSpyBin)' == '' or !Exists('$(DnSpyBin)\dnSpy.Contracts.DnSpy.dll') "
+           Text="dnSpy not found. Set DnSpyBin to the folder containing dnSpy.Contracts.DnSpy.dll: dotnet build -p:DnSpyBin=C:\path\to\dnSpy\bin (or env var DNSPY_BIN, or local.props)." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="dnSpy.Contracts.DnSpy"><HintPath>$(DnSpyBin)\dnSpy.Contracts.DnSpy.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="dnSpy.Contracts.Logic"><HintPath>$(DnSpyBin)\dnSpy.Contracts.Logic.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="dnlib"><HintPath>$(DnSpyBin)\dnlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.VisualStudio.Text.Data"><HintPath>$(DnSpyBin)\Microsoft.VisualStudio.Text.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.VisualStudio.Text.UI"><HintPath>$(DnSpyBin)\Microsoft.VisualStudio.Text.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.VisualStudio.Text.UI.Wpf"><HintPath>$(DnSpyBin)\Microsoft.VisualStudio.Text.UI.Wpf.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.VisualStudio.CoreUtility"><HintPath>$(DnSpyBin)\Microsoft.VisualStudio.CoreUtility.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.ComponentModel.Composition"><HintPath>$(DnSpyBin)\System.ComponentModel.Composition.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToDnSpy" AfterTargets="Build" Condition=" '$(Deploy)' == 'true' ">
+    <MakeDir Directories="$(DeployDir)" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(DeployDir)" />
+  </Target>
+
+</Project>
